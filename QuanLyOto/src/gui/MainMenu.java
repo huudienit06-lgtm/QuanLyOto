@@ -20,11 +20,10 @@ public final class MainMenu extends JMenuBar {
 		JMenu mnuSearch = MenuBarSupport.createMenu("Tìm kiếm", MenuIcon.Type.SEARCH);
 		JMenu mnuReports = MenuBarSupport.createMenu("Báo biểu", MenuIcon.Type.CHART);
 
-		addItems(frame, mnuSystem, "Quản lý tài khoản", "Phân quyền nhân viên",
-				"Quản lý", "Đổi mật khẩu", "Đăng xuất");
+		addItems(frame, mnuSystem, "Quản lý tài khoản", "Đăng xuất");
 		addItems(frame, mnuCatalog, "Khách hàng", "Xe", "Nhân viên", "Chức vụ", "Phụ tùng", "Hãng xe",
 				"Dịch vụ sửa chữa", "Khuyến mãi", "Ca làm việc", "Lịch làm việc",
-				"Chính sách bảo hành", "Dịch vụ");
+				"Chính sách bảo hành", "Dịch vụ", "Hóa đơn");
 		// addItems(frame, mnuUpdate, "Cập nhật khách hàng", "Cập nhật xe",
 		// "Cập nhật nhân viên", "Cập nhật phụ tùng",
 		// "Cập nhật dịch vụ", "Cập nhật khuyến mãi", "Cập nhật lịch làm việc");
@@ -32,7 +31,7 @@ public final class MainMenu extends JMenuBar {
 				"Nhập/Xuất phụ tùng", "Lập hóa đơn", "Tiếp nhận bảo hành",
 				"Quản lý công nợ", "Bàn giao xe");
 		addItems(frame, mnuSearch, "Khách hàng", "Xe", "Lịch sử sửa chữa",
-				"Phiếu tiếp nhận", "Phiếu sửa chữa", "Hóa đơn", "Phụ tùng", "Nhân viên");
+				"Phiếu tiếp nhận", "Phiếu sửa chữa", "Phụ tùng", "Nhân viên");
 		addItems(frame, mnuReports, "Thống kê Doanh thu", "Thống kê Sửa chữa",
 				"Thống kê Công nợ", "Thống kê Phụ tùng", "Báo cáo tổng hợp");
 

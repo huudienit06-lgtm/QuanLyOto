@@ -687,10 +687,11 @@ public class FrmLichLamViec extends JPanel {
                 lblCa.setBackground(isSelected ? UIConfig.COLOR_SELECTION
                     : laCaHienTai ? UIConfig.COLOR_SELECTION : UIConfig.COLOR_TABLE_HEADER);
                 lblCa.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+                String noiDungCa = "<html><center>" + text.replace("\n", "<br>");
                 if (laCaHienTai) {
-                    lblCa.setText("<html><center>" + text.replace("\n", "<br>")
-                            + "<br><b>● ĐANG DIỄN RA</b></center></html>");
+                    noiDungCa += "<br><b>● ĐANG DIỄN RA</b>";
                 }
+                lblCa.setText(noiDungCa + "</center></html>");
                 return lblCa;
             }
             txaNhanVien.setText(text);

@@ -811,16 +811,6 @@ public class HoaDonDAO {
         return -1;
     }
 
-    // Đơn giá hợp lệ (số, không âm) hoặc null.
-    public BigDecimal docDonGia(String text) {
-        try {
-            BigDecimal donGia = new BigDecimal(text.trim());
-            return donGia.signum() < 0 ? null : donGia;
-        } catch (NumberFormatException ex) {
-            return null;
-        }
-    }
-
     public static boolean coPhieu(String maPhieu) {
         return maPhieu != null && !maPhieu.isBlank();
     }

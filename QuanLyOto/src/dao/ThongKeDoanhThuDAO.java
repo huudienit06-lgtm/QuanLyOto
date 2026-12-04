@@ -4,6 +4,8 @@ import connectDB.ConnectDB;
 import entity.HoaDon;
 import entity.KhachHang;
 import entity.NhanVien;
+import entity.PhieuSuaChua;
+import entity.Xe;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -31,12 +33,15 @@ public class ThongKeDoanhThuDAO {
     // Danh sách khách hàng
     private static final String SQL_KHACH_HANG = "SELECT maKH, hoTen, soDT FROM KhachHang ORDER BY maKH";
     private static final String SQL_HOA_DON = "SELECT hd.maHoaDon, hd.ngayLap, hd.maNV, hd.soTien, " +
+            "       psc.maPhieuSuaChua, psc.maXe, xe.bienSo AS bienSoXe, " +
             "       COALESCE(hd.maKH, psc.maKH) AS maKH, " +
             "       kh.hoTen AS tenKhachHang, " +
             "       kh.soDT AS soDT " +
             "FROM HoaDon hd " +
             "LEFT JOIN PhieuSuaChua psc " +
             "    ON hd.maPhieuSuaChua = psc.maPhieuSuaChua " +
+            "LEFT JOIN Xe xe " +
+            "    ON xe.maXe = psc.maXe " +
             "LEFT JOIN KhachHang kh " +
             "    ON kh.maKH = COALESCE(hd.maKH, psc.maKH) " +
             "ORDER BY hd.ngayLap DESC";
@@ -114,6 +119,20 @@ public class ThongKeDoanhThuDAO {
                 hd.setMaHoaDon(rs.getString("maHoaDon"));
                 hd.setNgayLap(ngayLap);
                 hd.setSoTien(rs.getBigDecimal("soTien"));
+
+                String maPhieuSuaChua = rs.getString("maPhieuSuaChua");
+                if (maPhieuSuaChua != null) {
+                    PhieuSuaChua phieuSuaChua = new PhieuSuaChua();
+                    phieuSuaChua.setMaPhieuSuaChua(maPhieuSuaChua);
+                    String maXe = rs.getString("maXe");
+                    if (maXe != null) {
+                        Xe xe = new Xe();
+                        xe.setMaXe(maXe);
+                        xe.setBienSo(rs.getString("bienSoXe"));
+                        phieuSuaChua.setMaXe(xe);
+                    }
+                    hd.setPhieuSuaChua(phieuSuaChua);
+                }
 
                 String maNV = rs.getString("maNV");
                 if (maNV != null) {

@@ -8,6 +8,7 @@ public class ChiTietHoaDon {
     private PhuTung phuTung;
     private DichVu dichVu;
     private Integer soLuong;
+    // Giá bán được chốt tại thời điểm lập hóa đơn, không phải tỷ lệ lợi nhuận.
     private BigDecimal donGia;
 
     public ChiTietHoaDon() {

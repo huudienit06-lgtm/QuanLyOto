@@ -192,13 +192,13 @@ public class FrmTimKiemHoaDon extends JPanel {
     }
 
     private JPanel taoTieuDe() {
-        JLabel lblTieuDe = new JLabel("TÌM KIẾM HÓA ĐƠN", SwingConstants.CENTER);
+        JLabel lblTieuDe = new JLabel("LỊCH SỬ HÓA ĐƠN", SwingConstants.CENTER);
         lblTieuDe.setFont(new Font("Segoe UI", Font.BOLD, 24));
         lblTieuDe.setForeground(MAU_CHU);
 
-        btnThem = taoNut("+ Thêm", MAU_XANH_LA, new Color(21, 110, 60),
+        btnThem = taoNut("+ Thêm hóa đơn", MAU_XANH_LA, new Color(21, 110, 60),
                 Color.WHITE, new Color(21, 110, 60));
-        Dimension dNut = new Dimension(110, 34);
+        Dimension dNut = new Dimension(140, 34);
         btnThem.setPreferredSize(dNut);
         btnThem.setMinimumSize(dNut);
 

@@ -3,6 +3,8 @@ package gui;
 import controller.PhuTungController;
 import entity.PhuTung;
 import java.awt.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +28,8 @@ public class FrmPhuTung extends JPanel {
     private final JTextField txtTenPT = new JTextField(16);
     private final JComboBox<String> cboDonViTinh = new JComboBox<>(new String[]{"Cái", "Bộ", "Chiếc", "Lít", "Hộp"});
     private final JTextField txtGiaNhap = new JTextField(16);
-    private final JTextField txtGiaBan = new JTextField(16);
+    private final JTextField txtLoiNhuan = new JTextField(16);
+    private final JTextField txtGiaBanTinh = new JTextField(16);
     private final JTextField txtSoLuongTon = new JTextField(16);
     private final JComboBox<String> cboNhaCungCap = new JComboBox<>();
     private final JComboBox<String> cboTrangThai = new JComboBox<>(new String[]{"Còn hàng", "Hết hàng", "Ngừng kinh doanh"});
@@ -114,15 +117,21 @@ public class FrmPhuTung extends JPanel {
         cboDonViTinh.setEditable(true);
         txtSoLuongTon.setEditable(false);
         txtSoLuongTon.setBackground(UIConfig.COLOR_SECONDARY);
+        txtGiaBanTinh.setEditable(false);
+        txtGiaBanTinh.setFocusable(false);
+        txtGiaBanTinh.setBackground(UIConfig.COLOR_SECONDARY);
 
         addField(pnlFields, "Mã phụ tùng", txtMaPT, 0, 0);
         addField(pnlFields, "Tên phụ tùng", txtTenPT, 2, 0);
         addField(pnlFields, "Đơn vị tính", cboDonViTinh, 4, 0);
         addField(pnlFields, "Giá nhập", txtGiaNhap, 0, 1);
-        addField(pnlFields, "Giá bán", txtGiaBan, 2, 1);
-        addField(pnlFields, "Số lượng tồn", txtSoLuongTon, 4, 1);
-        addField(pnlFields, "Nhà cung cấp", cboNhaCungCap, 0, 2);
-        addField(pnlFields, "Trạng thái", cboTrangThai, 2, 2);
+        addField(pnlFields, "Lợi nhuận (%)", txtLoiNhuan, 2, 1);
+        addField(pnlFields, "Giá bán (VNĐ)", txtGiaBanTinh, 4, 1);
+        addField(pnlFields, "Số lượng tồn", txtSoLuongTon, 0, 2);
+        addField(pnlFields, "Nhà cung cấp", cboNhaCungCap, 2, 2);
+        addField(pnlFields, "Trạng thái", cboTrangThai, 4, 2);
+        themBoLangNgheTinhGiaBan(txtGiaNhap);
+        themBoLangNgheTinhGiaBan(txtLoiNhuan);
 
         txtMaPT.setEditable(false);
         txtMaPT.setBackground(UIConfig.COLOR_SECONDARY);
@@ -306,6 +315,47 @@ public class FrmPhuTung extends JPanel {
         }
     }
 
+    private void themBoLangNgheTinhGiaBan(JTextField txtField) {
+        txtField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent event) { capNhatGiaBanTinh(); }
+            @Override public void removeUpdate(DocumentEvent event) { capNhatGiaBanTinh(); }
+            @Override public void changedUpdate(DocumentEvent event) { capNhatGiaBanTinh(); }
+        });
+    }
+
+    private void capNhatGiaBanTinh() {
+        try {
+            double giaNhap = parseMoney(txtGiaNhap.getText().trim(), "Giá nhập");
+            BigDecimal loiNhuan = parseLoiNhuan(txtLoiNhuan.getText().trim());
+            txtGiaBanTinh.setText(df.format(tinhGiaBan(giaNhap, loiNhuan)));
+        } catch (IllegalArgumentException exception) {
+            txtGiaBanTinh.setText("");
+        }
+    }
+
+    private BigDecimal parseLoiNhuan(String text) {
+        if (text.isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng nhập lợi nhuận từ 1% đến 100%");
+        }
+        try {
+            BigDecimal loiNhuan = new BigDecimal(text.replace(',', '.'));
+            if (loiNhuan.compareTo(BigDecimal.ONE) < 0
+                    || loiNhuan.compareTo(BigDecimal.valueOf(100)) > 0) {
+                throw new IllegalArgumentException("Lợi nhuận phải từ 1% đến 100%");
+            }
+            return loiNhuan;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Lợi nhuận phải là số từ 1 đến 100");
+        }
+    }
+
+    private double tinhGiaBan(double giaNhap, BigDecimal loiNhuan) {
+        return BigDecimal.valueOf(giaNhap)
+                .multiply(BigDecimal.ONE.add(loiNhuan.movePointLeft(2)))
+                .setScale(0, RoundingMode.HALF_UP)
+                .doubleValue();
+    }
+
     public void hienThiLoi(String message) {
         setThongBao(message);
         lblThongBao.setForeground(UIConfig.COLOR_DANGER);
@@ -323,7 +373,9 @@ public class FrmPhuTung extends JPanel {
         if (ten.isEmpty()) throw new IllegalArgumentException("Tên phụ tùng không được để trống");
         
         double giaNhap = parseMoney(txtGiaNhap.getText().trim(), "Giá nhập");
-        double giaBan = parseMoney(txtGiaBan.getText().trim(), "Giá bán");
+        BigDecimal loiNhuan = parseLoiNhuan(txtLoiNhuan.getText().trim());
+        double giaBan = tinhGiaBan(giaNhap, loiNhuan);
+        txtGiaBanTinh.setText(df.format(giaBan));
         
         int soLuong = 0;
         if (!txtSoLuongTon.getText().trim().isEmpty()) {
@@ -351,7 +403,8 @@ public class FrmPhuTung extends JPanel {
 
     public void lamMoiForm() {
         txtMaPT.setText(controller.phatSinhMaPT());
-        txtTenPT.setText(""); txtGiaNhap.setText(""); txtGiaBan.setText(""); txtSoLuongTon.setText("0");
+        txtTenPT.setText(""); txtGiaNhap.setText(""); txtLoiNhuan.setText("");
+        txtGiaBanTinh.setText(""); txtSoLuongTon.setText("0");
         cboDonViTinh.setSelectedIndex(0);
         cboTrangThai.setSelectedIndex(0);
         tblPhuTung.clearSelection();
@@ -368,7 +421,21 @@ public class FrmPhuTung extends JPanel {
         txtTenPT.setText(cellText(modelPhuTung.getValueAt(modelRow, 1)));
         cboDonViTinh.setSelectedItem(cellText(modelPhuTung.getValueAt(modelRow, 2)));
         txtGiaNhap.setText(cellText(modelPhuTung.getValueAt(modelRow, 3)).replaceAll("[^0-9]", ""));
-        txtGiaBan.setText(cellText(modelPhuTung.getValueAt(modelRow, 4)).replaceAll("[^0-9]", ""));
+        double giaNhap = Double.parseDouble(
+                cellText(modelPhuTung.getValueAt(modelRow, 3)).replaceAll("[^0-9]", ""));
+        double giaBan = Double.parseDouble(
+                cellText(modelPhuTung.getValueAt(modelRow, 4)).replaceAll("[^0-9]", ""));
+        if (giaNhap > 0) {
+            BigDecimal loiNhuan = BigDecimal.valueOf(giaBan)
+                    .subtract(BigDecimal.valueOf(giaNhap))
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(BigDecimal.valueOf(giaNhap), 2, RoundingMode.HALF_UP)
+                    .stripTrailingZeros();
+            txtLoiNhuan.setText(loiNhuan.toPlainString());
+        } else {
+            txtLoiNhuan.setText("");
+        }
+        capNhatGiaBanTinh();
         txtSoLuongTon.setText(cellText(modelPhuTung.getValueAt(modelRow, 5)));
         cboNhaCungCap.setSelectedItem(cellText(modelPhuTung.getValueAt(modelRow, 6)));
         cboTrangThai.setSelectedItem(cellText(modelPhuTung.getValueAt(modelRow, 7)));

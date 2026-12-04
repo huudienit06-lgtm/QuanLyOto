@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,7 +38,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.border.LineBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
@@ -47,6 +47,15 @@ public class FrmBaoCaoTongHop extends JPanel {
     // ── Các thành phần điều kiện lọc ──────────────────────────────────────────
     private final JComboBox<String> cboLoaiKy = new JComboBox<>();
     private final JComboBox<String> cboNhomBaoCao = new JComboBox<>();
+    private final JComboBox<Integer> cboNgay = new JComboBox<>();
+    private final JComboBox<Integer> cboThang = new JComboBox<>();
+    private final JComboBox<Integer> cboNam = new JComboBox<>();
+    private final JPanel pnlThoiGian = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+    private BaoCaoTongHopDAO baoCaoTongHopDAO;
+    private LocalDate tuNgayBaoCao;
+    private LocalDate denNgayBaoCao;
+    private String loaiKyBaoCao;
+    private boolean daTaoBaoCao;
 
     // ── Nhãn trạng thái ───────────────────────────────────────────────────────
     private final JLabel lblTrangThai = new JLabel(
@@ -61,13 +70,12 @@ public class FrmBaoCaoTongHop extends JPanel {
 
     // ── DAO và bảng dữ liệu ───────────────────────────────────────────────────
     private final DefaultTableModel modelBaoCao = new DefaultTableModel(
-            new Object[]{"Chỉ tiêu", "Kỳ trước", "Kỳ báo cáo", "Chênh lệch"}, 0) {
+            new Object[]{"Nhóm", "Chỉ tiêu", "Kỳ trước", "Kỳ báo cáo", "Chênh lệch"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
         }
     };
-    private final JTable tblBaoCao = new JTable(modelBaoCao);
 
     // ── Biểu đồ đường ─────────────────────────────────────────────────────────
     private final BieuDoDuong pnlBieuDo = new BieuDoDuong();
@@ -80,22 +88,34 @@ public class FrmBaoCaoTongHop extends JPanel {
         setLayout(new BorderLayout(0, 16));
         setBackground(UIConfig.COLOR_BACKGROUND);
         setOpaque(true);
-        tblBaoCao.setAutoCreateRowSorter(true);
-        tblBaoCao.setFont(UIConfig.FONT_REGULAR);
-        tblBaoCao.setForeground(UIConfig.COLOR_TEXT);
-        tblBaoCao.setGridColor(UIConfig.COLOR_TABLE_GRID);
-        tblBaoCao.setSelectionBackground(UIConfig.COLOR_SELECTION);
-        tblBaoCao.setSelectionForeground(UIConfig.COLOR_TEXT);
-        tblBaoCao.getTableHeader().setFont(UIConfig.FONT_BOLD);
-        tblBaoCao.getTableHeader().setForeground(UIConfig.COLOR_TITLE);
-        tblBaoCao.getTableHeader().setBackground(UIConfig.COLOR_TABLE_HEADER);
-        tblBaoCao.getTableHeader().setPreferredSize(new Dimension(0, 34));
 
         // Khởi tạo combobox
         cboLoaiKy.addItem("Ngày");
         cboLoaiKy.addItem("Tháng");
         cboLoaiKy.addItem("Năm");
         cboLoaiKy.setFont(UIConfig.FONT_REGULAR);
+        cboNgay.setFont(UIConfig.FONT_REGULAR);
+        cboThang.setFont(UIConfig.FONT_REGULAR);
+        cboNam.setFont(UIConfig.FONT_REGULAR);
+        for (int ngay = 1; ngay <= 31; ngay++) {
+            cboNgay.addItem(ngay);
+        }
+        for (int thang = 1; thang <= 12; thang++) {
+            cboThang.addItem(thang);
+        }
+        int namHienTai = LocalDate.now().getYear();
+        for (int nam = 2022; nam <= Math.max(2035, namHienTai + 5); nam++) {
+            cboNam.addItem(nam);
+        }
+        LocalDate homNay = LocalDate.now();
+        cboNgay.setSelectedItem(homNay.getDayOfMonth());
+        cboThang.setSelectedItem(homNay.getMonthValue());
+        cboNam.setSelectedItem(homNay.getYear());
+        pnlThoiGian.setOpaque(false);
+        cboLoaiKy.addActionListener(event -> capNhatOThoiGian());
+        cboThang.addActionListener(event -> dongBoSoNgay());
+        cboNam.addActionListener(event -> dongBoSoNgay());
+        capNhatOThoiGian();
 
         cboNhomBaoCao.addItem("Doanh thu");
         cboNhomBaoCao.addItem("Sửa chữa");
@@ -105,6 +125,7 @@ public class FrmBaoCaoTongHop extends JPanel {
         cboNhomBaoCao.addItem("Công nợ");
         cboNhomBaoCao.addItem("Kho");
         cboNhomBaoCao.setFont(UIConfig.FONT_REGULAR);
+        cboNhomBaoCao.addActionListener(event -> capNhatBieuDoTheoNhom());
 
         // Áp dụng style nút bấm
         styleButtonPrimary(btnTaoBaoCao);
@@ -125,8 +146,7 @@ public class FrmBaoCaoTongHop extends JPanel {
 
         JPanel pnlReportDetails = new JPanel(new BorderLayout(0, 14));
         pnlReportDetails.setOpaque(false);
-        pnlReportDetails.add(createChartCard(), BorderLayout.NORTH);
-        pnlReportDetails.add(createTableCard(), BorderLayout.CENTER);
+        pnlReportDetails.add(createChartCard(), BorderLayout.CENTER);
 
         pnlReportContent.add(pnlReportDetails, BorderLayout.CENTER);
         pnlContent.add(pnlReportContent, BorderLayout.CENTER);
@@ -235,20 +255,23 @@ public class FrmBaoCaoTongHop extends JPanel {
         pnlFields.add(lblLoaiKy, gbc);
         gbc.gridx = 1;
         gbc.gridy = 0;
+        gbc.gridwidth = 3;
         gbc.weightx = 1;
         pnlFields.add(cboLoaiKy, gbc);
 
-        JLabel lblNhom = new JLabel("Nhóm báo cáo:");
-        lblNhom.setFont(UIConfig.FONT_REGULAR);
-        lblNhom.setForeground(UIConfig.COLOR_TEXT);
-        gbc.gridx = 2;
-        gbc.gridy = 0;
+        JLabel lblThoiGian = new JLabel("Thời gian:");
+        lblThoiGian.setFont(UIConfig.FONT_REGULAR);
+        lblThoiGian.setForeground(UIConfig.COLOR_TEXT);
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.gridwidth = 1;
         gbc.weightx = 0;
-        pnlFields.add(lblNhom, gbc);
-        gbc.gridx = 3;
-        gbc.gridy = 0;
+        pnlFields.add(lblThoiGian, gbc);
+        gbc.gridx = 1;
+        gbc.gridy = 1;
+        gbc.gridwidth = 3;
         gbc.weightx = 1;
-        pnlFields.add(cboNhomBaoCao, gbc);
+        pnlFields.add(pnlThoiGian, gbc);
 
         pnlCard.add(pnlFields, BorderLayout.CENTER);
 
@@ -301,26 +324,21 @@ public class FrmBaoCaoTongHop extends JPanel {
         lblTieuDeBieuDo.setFont(UIConfig.FONT_SECTION);
         lblTieuDeBieuDo.setForeground(UIConfig.COLOR_TITLE);
 
-        pnlCard.add(lblTieuDeBieuDo, BorderLayout.NORTH);
+        JPanel pnlTieuDe = new JPanel(new BorderLayout(0, 8));
+        pnlTieuDe.setOpaque(false);
+        pnlTieuDe.add(lblTieuDeBieuDo, BorderLayout.NORTH);
+        JPanel pnlChonNhom = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        pnlChonNhom.setOpaque(false);
+        JLabel lblChonNhom = new JLabel("Xem biểu đồ nhóm:");
+        lblChonNhom.setFont(UIConfig.FONT_REGULAR);
+        lblChonNhom.setForeground(UIConfig.COLOR_TEXT);
+        pnlChonNhom.add(lblChonNhom);
+        pnlChonNhom.add(cboNhomBaoCao);
+        pnlTieuDe.add(pnlChonNhom, BorderLayout.CENTER);
+
+        pnlCard.add(pnlTieuDe, BorderLayout.NORTH);
         pnlCard.add(pnlBieuDo, BorderLayout.CENTER);
         pnlCard.setPreferredSize(new Dimension(0, 360));
-        return pnlCard;
-    }
-
-    // ── Tạo card bảng tổng hợp ────────────────────────────────────────────────
-    private JPanel createTableCard() {
-        JPanel pnlCard = createCardPanel(new BorderLayout(0, 10));
-
-        JLabel lblTitle = new JLabel("Bảng tổng hợp");
-        lblTitle.setFont(UIConfig.FONT_SECTION);
-        lblTitle.setForeground(UIConfig.COLOR_TITLE);
-        pnlCard.add(lblTitle, BorderLayout.NORTH);
-
-        JScrollPane scr = new JScrollPane(tblBaoCao);
-        scr.setBorder(new LineBorder(UIConfig.COLOR_BORDER, 1));
-        scr.getViewport().setBackground(UIConfig.COLOR_SURFACE);
-        pnlCard.add(scr, BorderLayout.CENTER);
-
         return pnlCard;
     }
 
@@ -354,6 +372,10 @@ public class FrmBaoCaoTongHop extends JPanel {
         if (lblTieuDeBieuDo != null) {
             lblTieuDeBieuDo.setText("Xu hướng theo thời gian");
         }
+        daTaoBaoCao = false;
+        tuNgayBaoCao = null;
+        denNgayBaoCao = null;
+        loaiKyBaoCao = null;
         lblTrangThai.setText("Chưa thống kê. Chọn điều kiện rồi nhấn Tạo báo cáo.");
     }
 
@@ -372,7 +394,6 @@ public class FrmBaoCaoTongHop extends JPanel {
             default ->
                 throw new IllegalStateException("Kỳ thống kê không hợp lệ.");
         };
-        String nhomDuocChon = (String) cboNhomBaoCao.getSelectedItem();
         String doPhanGiai = switch (loaiKy) {
             case "Ngày" ->
                 "HOUR";
@@ -385,14 +406,13 @@ public class FrmBaoCaoTongHop extends JPanel {
         };
         try {
             List<ChiTieuBaoCao> tatCaChiTieu = baoCaoTongHopDAO.layBaoCao(tuKyTruoc, tuNgay, denNgay);
+            String nhomBieuDo = (String) cboNhomBaoCao.getSelectedItem();
             List<DiemXuHuong> duLieuXuHuong = baoCaoTongHopDAO.layXuHuong(
-                    tuNgay, denNgay, nhomDuocChon, doPhanGiai);
-            List<ChiTieuBaoCao> chiTieuHienThi = tatCaChiTieu.stream()
-                    .filter(chiTieu -> chiTieu.nhom().equals(nhomDuocChon))
-                    .toList();
+                    tuNgay, denNgay, nhomBieuDo, doPhanGiai);
             modelBaoCao.setRowCount(0);
-            for (ChiTieuBaoCao chiTieu : chiTieuHienThi) {
+            for (ChiTieuBaoCao chiTieu : tatCaChiTieu) {
                 modelBaoCao.addRow(new Object[]{
+                    chiTieu.nhom(),
                     chiTieu.chiTieu(),
                     dinhDangSo(chiTieu.kyTruoc()),
                     dinhDangSo(chiTieu.kyBaoCao()),
@@ -400,10 +420,15 @@ public class FrmBaoCaoTongHop extends JPanel {
                 });
             }
             capNhatTheTongHop(tatCaChiTieu);
-            capNhatBieuDoXuHuong(tuNgay, denNgay, doPhanGiai, duLieuXuHuong);
-            lblTrangThai.setText("Báo cáo " + nhomDuocChon + " từ " + tuNgay
+            capNhatBieuDoXuHuong(tuNgay, denNgay, loaiKy, doPhanGiai, nhomBieuDo, duLieuXuHuong);
+            this.baoCaoTongHopDAO = baoCaoTongHopDAO;
+            tuNgayBaoCao = tuNgay;
+            denNgayBaoCao = denNgay;
+            loaiKyBaoCao = loaiKy;
+            daTaoBaoCao = true;
+            lblTrangThai.setText("Báo cáo tất cả nhóm từ " + tuNgay
                     + " đến " + denNgay.minusDays(1)
-                    + " — " + chiTieuHienThi.size() + " chỉ tiêu.");
+                    + " — " + tatCaChiTieu.size() + " chỉ tiêu.");
         } catch (java.sql.SQLException exception) {
             lblTrangThai.setText("Không thể tạo báo cáo do lỗi cơ sở dữ liệu.");
             hienThiLoi("Không thể truy vấn báo cáo:\n" + exception.getMessage());
@@ -411,14 +436,14 @@ public class FrmBaoCaoTongHop extends JPanel {
     }
 
     private LocalDate layNgayBatDau() {
-        LocalDate homNay = LocalDate.now();
+        int nam = giaTri(cboNam, LocalDate.now().getYear());
+        int thang = giaTri(cboThang, 1);
+        int ngay = Math.min(
+                giaTri(cboNgay, 1), YearMonth.of(nam, thang).lengthOfMonth());
         return switch ((String) cboLoaiKy.getSelectedItem()) {
-            case "Ngày" ->
-                homNay;
-            case "Tháng" ->
-                homNay.withDayOfMonth(1);
-            case "Năm" ->
-                homNay.withDayOfYear(1);
+            case "Ngày" -> LocalDate.of(nam, thang, ngay);
+            case "Tháng" -> LocalDate.of(nam, thang, 1);
+            case "Năm" -> LocalDate.of(nam, 1, 1);
             default ->
                 throw new IllegalStateException("Kỳ thống kê không hợp lệ.");
         };
@@ -437,15 +462,58 @@ public class FrmBaoCaoTongHop extends JPanel {
         };
     }
 
-    private void capNhatBieuDoXuHuong(
-            LocalDate tuNgay, LocalDate denNgay, String doPhanGiai, List<DiemXuHuong> duLieu) {
+    private void capNhatOThoiGian() {
+        pnlThoiGian.removeAll();
+        String loaiKy = (String) cboLoaiKy.getSelectedItem();
+        if ("Ngày".equals(loaiKy)) {
+            pnlThoiGian.add(taoNhanThoiGian("Ngày:"));
+            pnlThoiGian.add(cboNgay);
+        }
+        if ("Ngày".equals(loaiKy) || "Tháng".equals(loaiKy)) {
+            pnlThoiGian.add(taoNhanThoiGian("Tháng:"));
+            pnlThoiGian.add(cboThang);
+        }
+        pnlThoiGian.add(taoNhanThoiGian("Năm:"));
+        pnlThoiGian.add(cboNam);
+        pnlThoiGian.revalidate();
+        pnlThoiGian.repaint();
+    }
+
+    private JLabel taoNhanThoiGian(String text) {
+        JLabel lbl = new JLabel(text);
+        lbl.setFont(UIConfig.FONT_REGULAR);
+        lbl.setForeground(UIConfig.COLOR_TEXT);
+        return lbl;
+    }
+
+    private void dongBoSoNgay() {
+        int nam = giaTri(cboNam, LocalDate.now().getYear());
+        int thang = giaTri(cboThang, 1);
+        int soNgay = YearMonth.of(nam, thang).lengthOfMonth();
+        if (cboNgay.getItemCount() == soNgay) {
+            return;
+        }
+        int ngayChon = Math.min(giaTri(cboNgay, 1), soNgay);
+        cboNgay.removeAllItems();
+        for (int ngay = 1; ngay <= soNgay; ngay++) {
+            cboNgay.addItem(ngay);
+        }
+        cboNgay.setSelectedItem(ngayChon);
+    }
+
+    private int giaTri(JComboBox<Integer> comboBox, int macDinh) {
+        Integer giaTri = (Integer) comboBox.getSelectedItem();
+        return giaTri == null ? macDinh : giaTri;
+    }
+
+    private void capNhatBieuDoXuHuong(LocalDate tuNgay, LocalDate denNgay,
+            String loaiKy, String doPhanGiai, String nhom, List<DiemXuHuong> duLieu) {
         List<LocalDateTime> cacMoc = taoCacMocThoiGian(tuNgay, denNgay, doPhanGiai);
         Map<String, Map<LocalDateTime, Double>> giaTriTheoDuong = new LinkedHashMap<>();
         for (DiemXuHuong diem : duLieu) {
             giaTriTheoDuong.computeIfAbsent(diem.chiTieu(), key -> new TreeMap<>())
                     .put(diem.mocThoiGian(), diem.giaTri());
         }
-        String nhom = (String) cboNhomBaoCao.getSelectedItem();
         if ("Kho".equals(nhom)) {
             giaTriTheoDuong.putIfAbsent("Số lượng phụ tùng nhập kho", Map.of());
             giaTriTheoDuong.putIfAbsent("Số lượng phụ tùng xuất kho", Map.of());
@@ -463,7 +531,7 @@ public class FrmBaoCaoTongHop extends JPanel {
             }
         }
         capNhatBieuDo(nhan, tenDuong, giaTri);
-        String ky = switch ((String) cboLoaiKy.getSelectedItem()) {
+        String ky = switch (loaiKy) {
             case "Ngày" ->
                 tuNgay.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             case "Tháng" ->
@@ -474,6 +542,29 @@ public class FrmBaoCaoTongHop extends JPanel {
                 throw new IllegalStateException("Kỳ thống kê không hợp lệ.");
         };
         lblTieuDeBieuDo.setText("Xu hướng " + nhom + " — " + ky);
+    }
+
+    private void capNhatBieuDoTheoNhom() {
+        if (!daTaoBaoCao || baoCaoTongHopDAO == null
+                || tuNgayBaoCao == null || denNgayBaoCao == null || loaiKyBaoCao == null) {
+            return;
+        }
+        String doPhanGiai = switch (loaiKyBaoCao) {
+            case "Ngày" -> "HOUR";
+            case "Tháng" -> "DAY";
+            case "Năm" -> "MONTH";
+            default -> throw new IllegalStateException("Kỳ thống kê không hợp lệ.");
+        };
+        String nhom = (String) cboNhomBaoCao.getSelectedItem();
+        try {
+            List<DiemXuHuong> duLieu = baoCaoTongHopDAO.layXuHuong(
+                    tuNgayBaoCao, denNgayBaoCao, nhom, doPhanGiai);
+            capNhatBieuDoXuHuong(
+                    tuNgayBaoCao, denNgayBaoCao, loaiKyBaoCao, doPhanGiai, nhom, duLieu);
+        } catch (java.sql.SQLException exception) {
+            lblTrangThai.setText("Không thể cập nhật biểu đồ do lỗi cơ sở dữ liệu.");
+            hienThiLoi("Không thể tải dữ liệu biểu đồ:\n" + exception.getMessage());
+        }
     }
 
     private List<LocalDateTime> taoCacMocThoiGian(

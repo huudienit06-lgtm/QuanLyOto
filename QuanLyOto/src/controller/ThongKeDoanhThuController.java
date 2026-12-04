@@ -144,7 +144,11 @@ public class ThongKeDoanhThuController {
     }
 
     public String bienSoXe(HoaDon hd) {
-        return BIEN_SO_MAC_DINH;
+        if (hd.getPhieuSuaChua() == null || hd.getPhieuSuaChua().getMaXe() == null) {
+            return BIEN_SO_MAC_DINH;
+        }
+        String bienSo = hd.getPhieuSuaChua().getMaXe().getBienSo();
+        return bienSo == null || bienSo.isBlank() ? BIEN_SO_MAC_DINH : bienSo;
     }
 
     public long tongTien(HoaDon hd) {

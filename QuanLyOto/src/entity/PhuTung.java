@@ -7,6 +7,7 @@ public class PhuTung {
     private String tenPhuTung;
     private String donViTinh;
     private double giaNhap;
+    // Giá bán đã được tính từ giá nhập và tỷ lệ lợi nhuận.
     private double giaBan;
     private int soLuongTon;
     private String nhaCungCap;

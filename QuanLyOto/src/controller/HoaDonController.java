@@ -13,7 +13,7 @@ import dao.HoaDonDAO.PhieuDayDu;
 import dao.HoaDonDAO.TongKet;
 import dao.TimKiemHoaDonDAO;
 import entity.GiaoDichThanhToan;
-import gui.FrmHoaDon;
+import gui.FrmLapHoaDon;
 import gui.FrmThanhToan;
 import java.awt.Color;
 import java.sql.SQLException;
@@ -47,7 +47,7 @@ public class HoaDonController {
     public static final String MSG_HD_MUA_PHU_TUNG = "Hóa đơn mua phụ tùng không có phiếu sửa chữa.";
     private int lanYeuCauBaoHanh = 0;
 
-    private final FrmHoaDon view;
+    private final FrmLapHoaDon view;
     private final HoaDonDAO dao = new HoaDonDAO();
     private final ChinhSachBaoHanhDAO baoHanhDAO = new ChinhSachBaoHanhDAO();
 
@@ -63,7 +63,7 @@ public class HoaDonController {
     // Đang chọn dòng lịch sử bằng code: không tải lại hóa đơn.
     private boolean dangDongBoLichSu;
 
-    public HoaDonController(FrmHoaDon view) {
+    public HoaDonController(FrmLapHoaDon view) {
         this.view = view;
         dangKySuKien();
         capNhatLoaiHoaDon();
@@ -347,9 +347,9 @@ public class HoaDonController {
             return;
         }
 
-        var donGia = dao.docDonGia(view.layDonGiaNhap());
-        if (donGia == null) {
-            view.canhBao("Đơn giá phải là số hợp lệ và không âm.");
+        var donGia = pt.giaBan();
+        if (donGia == null || donGia.signum() < 0) {
+            view.canhBao("Giá bán của phụ tùng không hợp lệ.");
             return;
         }
 

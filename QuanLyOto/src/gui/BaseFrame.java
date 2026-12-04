@@ -168,23 +168,23 @@ public class BaseFrame extends JFrame {
             return;
         }
         if ("Hóa đơn".equals(featureName)) {
-            FrmTimKiemHoaDon frmTimKiem = new FrmTimKiemHoaDon();
-            new TimKiemHoaDonController(frmTimKiem);
-            frmTimKiem.setKhiNhanThem(() -> onMenuAction("Lập hóa đơn"));
-            setContent(frmTimKiem);
-            lblStatus.setText("Tìm kiếm hóa đơn");
+            FrmHoaDon frmHoaDon = new FrmHoaDon();
+            new TimKiemHoaDonController(frmHoaDon);
+            frmHoaDon.setKhiNhanThem(() -> onMenuAction("Lập hóa đơn"));
+            setContent(frmHoaDon);
+            lblStatus.setText("Lịch sử hóa đơn");
             return;
         }
         if ("Lập hóa đơn".equals(featureName)) {
-            FrmHoaDon frmHoaDon = new FrmHoaDon();
+            FrmLapHoaDon frmLapHoaDon = new FrmLapHoaDon();
             if (taiKhoanDangNhap != null) {
-                frmHoaDon.setNhanVienLapHoaDon(
+                frmLapHoaDon.setNhanVienLapHoaDon(
                         taiKhoanDangNhap.getNhanVien() == null ? null
                         : taiKhoanDangNhap.getNhanVien().getMaNV(),
                         taiKhoanDangNhap.getHoTenNhanVien());
             }
-            setContent(frmHoaDon);
-            frmHoaDon.taiDuLieuBanDauAsync();
+            setContent(frmLapHoaDon);
+            frmLapHoaDon.taiDuLieuBanDauAsync();
             lblStatus.setText("Lập hóa đơn");
             return;
         }
