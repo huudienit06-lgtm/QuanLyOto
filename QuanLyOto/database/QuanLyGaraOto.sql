@@ -25,13 +25,17 @@ CREATE TABLE KhachHang (
 );
 
 CREATE TABLE HangXe (
+    maHangXe VARCHAR(20) NOT NULL,
     tenHangXe NVARCHAR(50) NOT NULL PRIMARY KEY,
+    CONSTRAINT UQ_HangXe_MaHangXe UNIQUE (maHangXe),
     CONSTRAINT CK_HangXe_Ten CHECK (LEN(LTRIM(RTRIM(tenHangXe))) > 0)
 );
 
 CREATE TABLE DongXe (
+    maDongXe VARCHAR(20) NOT NULL,
     tenHangXe NVARCHAR(50) NOT NULL,
     tenDongXe NVARCHAR(50) NOT NULL,
+    CONSTRAINT UQ_DongXe_MaDongXe UNIQUE (maDongXe),
     CONSTRAINT PK_DongXe PRIMARY KEY (tenHangXe, tenDongXe),
     CONSTRAINT FK_DongXe_HangXe FOREIGN KEY (tenHangXe)
         REFERENCES HangXe(tenHangXe) ON UPDATE CASCADE,

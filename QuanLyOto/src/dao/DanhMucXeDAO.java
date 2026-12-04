@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import util.MaTuDong;
 
 public class DanhMucXeDAO {
     private Connection moKetNoi() throws SQLException {
@@ -25,12 +26,14 @@ public class DanhMucXeDAO {
 
     public List<HangXe> findAllHangXe() throws SQLException {
         List<HangXe> danhSach = new ArrayList<>();
-        String sql = "SELECT tenHangXe FROM HangXe ORDER BY tenHangXe";
+        String sql = "SELECT maHangXe, tenHangXe FROM HangXe ORDER BY tenHangXe";
         try (Connection connection = moKetNoi();
                 PreparedStatement statement = connection.prepareStatement(sql);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-                danhSach.add(new HangXe(resultSet.getString("tenHangXe")));
+                danhSach.add(new HangXe(
+                        resultSet.getString("maHangXe"),
+                        resultSet.getString("tenHangXe")));
             }
         }
         return danhSach;
@@ -38,7 +41,7 @@ public class DanhMucXeDAO {
 
     public List<DongXe> findDongXeByHang(String tenHangXe) throws SQLException {
         List<DongXe> danhSach = new ArrayList<>();
-        String sql = "SELECT tenHangXe, tenDongXe FROM DongXe "
+        String sql = "SELECT maDongXe, tenHangXe, tenDongXe FROM DongXe "
                 + "WHERE tenHangXe = ? ORDER BY tenDongXe";
         try (Connection connection = moKetNoi();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -46,6 +49,7 @@ public class DanhMucXeDAO {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     danhSach.add(new DongXe(
+                            resultSet.getString("maDongXe"),
                             resultSet.getString("tenHangXe"),
                             resultSet.getString("tenDongXe")));
                 }
@@ -75,10 +79,12 @@ public class DanhMucXeDAO {
     }
 
     public void themHangXe(HangXe hangXe) throws SQLException {
-        String sql = "INSERT INTO HangXe (tenHangXe) VALUES (?)";
+        hangXe.setMaHangXe(layMaHangXeTiepTheo());
+        String sql = "INSERT INTO HangXe (maHangXe, tenHangXe) VALUES (?, ?)";
         try (Connection connection = moKetNoi();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setNString(1, hangXe.getTenHangXe());
+            statement.setString(1, hangXe.getMaHangXe());
+            statement.setNString(2, hangXe.getTenHangXe());
             statement.executeUpdate();
         }
     }
@@ -103,13 +109,32 @@ public class DanhMucXeDAO {
     }
 
     public void themDongXe(DongXe dongXe) throws SQLException {
-        String sql = "INSERT INTO DongXe (tenHangXe, tenDongXe) VALUES (?, ?)";
+        dongXe.setMaDongXe(layMaDongXeTiepTheo());
+        String sql = "INSERT INTO DongXe (maDongXe, tenHangXe, tenDongXe) VALUES (?, ?, ?)";
         try (Connection connection = moKetNoi();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setNString(1, dongXe.getTenHangXe());
-            statement.setNString(2, dongXe.getTenDongXe());
+            statement.setString(1, dongXe.getMaDongXe());
+            statement.setNString(2, dongXe.getTenHangXe());
+            statement.setNString(3, dongXe.getTenDongXe());
             statement.executeUpdate();
         }
+    }
+
+    public String layMaHangXeTiepTheo() throws SQLException {
+        return layMaTiepTheo(MaTuDong.TIEN_TO_HANG_XE, "SELECT maHangXe FROM HangXe");
+    }
+
+    public String layMaDongXeTiepTheo() throws SQLException {
+        return layMaTiepTheo(MaTuDong.TIEN_TO_DONG_XE, "SELECT maDongXe FROM DongXe");
+    }
+
+    public boolean coHangXe(String tenHangXe) throws SQLException {
+        return tonTai("SELECT 1 FROM HangXe WHERE tenHangXe = ?", tenHangXe, null);
+    }
+
+    public boolean coDongXe(String tenHangXe, String tenDongXe) throws SQLException {
+        return tonTai("SELECT 1 FROM DongXe WHERE tenHangXe = ? AND tenDongXe = ?",
+                tenHangXe, tenDongXe);
     }
 
     public boolean capNhatDongXe(String tenDongXeCu, DongXe dongXe) throws SQLException {
@@ -154,5 +179,17 @@ public class DanhMucXeDAO {
                 return resultSet.next();
             }
         }
+    }
+
+    private String layMaTiepTheo(String tienTo, String sql) throws SQLException {
+        List<String> danhSachMa = new ArrayList<>();
+        try (Connection connection = moKetNoi();
+                PreparedStatement statement = connection.prepareStatement(sql);
+                ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                danhSachMa.add(resultSet.getString(1));
+            }
+        }
+        return MaTuDong.sinhMa(tienTo, danhSachMa, ma -> ma);
     }
 }

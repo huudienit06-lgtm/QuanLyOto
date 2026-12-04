@@ -21,8 +21,10 @@ import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmHangXe extends JPanel {
+    private final JTextField txtMaHangXe = new JTextField(18);
     private final JTextField txtTenHangXe = new JTextField(18);
     private final JTextField txtHangXeCuaDong = new JTextField(18);
+    private final JTextField txtMaDongXe = new JTextField(18);
     private final JTextField txtTenDongXe = new JTextField(18);
     private final JTextField txtTimKiemHangXe = new JTextField(18);
     private final JLabel lblThongBao = new JLabel("Sẵn sàng");
@@ -37,14 +39,14 @@ public class FrmHangXe extends JPanel {
     private final JButton btnLamMoiDongXe = new JButton("Làm mới");
 
     private final DefaultTableModel modelHangXe = new DefaultTableModel(
-            new Object[] {"Hãng xe"}, 0) {
+            new Object[] {"Mã hãng xe", "Hãng xe"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
         }
     };
     private final DefaultTableModel modelDongXe = new DefaultTableModel(
-            new Object[] {"Dòng xe"}, 0) {
+            new Object[] {"Mã dòng xe", "Dòng xe"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -84,6 +86,8 @@ public class FrmHangXe extends JPanel {
         add(lblThongBao, BorderLayout.SOUTH);
 
         txtHangXeCuaDong.setEditable(false);
+        txtMaHangXe.setEditable(false);
+        txtMaDongXe.setEditable(false);
         cauHinhBang(tblHangXe);
         cauHinhBang(tblDongXe);
         btnCapNhatHangXe.setEnabled(false);
@@ -105,10 +109,18 @@ public class FrmHangXe extends JPanel {
     private JPanel taoTheThongTinHangXe() {
         JPanel pnlThe = taoThe(new BorderLayout(0, 10));
         JLabel lblTieuDeHang = taoTieuDeMuc("Thông tin hãng xe");
-        JPanel pnlTruong = new JPanel(new BorderLayout(8, 0));
+        JPanel pnlTruong = new JPanel(new GridLayout(2, 1, 0, 8));
         pnlTruong.setOpaque(false);
-        pnlTruong.add(new JLabel("Tên hãng xe"), BorderLayout.WEST);
-        pnlTruong.add(txtTenHangXe, BorderLayout.CENTER);
+        JPanel pnlMa = new JPanel(new BorderLayout(8, 0));
+        pnlMa.setOpaque(false);
+        pnlMa.add(new JLabel("Mã hãng xe"), BorderLayout.WEST);
+        pnlMa.add(txtMaHangXe, BorderLayout.CENTER);
+        JPanel pnlTen = new JPanel(new BorderLayout(8, 0));
+        pnlTen.setOpaque(false);
+        pnlTen.add(new JLabel("Tên hãng xe"), BorderLayout.WEST);
+        pnlTen.add(txtTenHangXe, BorderLayout.CENTER);
+        pnlTruong.add(pnlMa);
+        pnlTruong.add(pnlTen);
 
         JPanel pnlNut = taoHangNut();
         pnlNut.add(btnThemHangXe);
@@ -124,17 +136,22 @@ public class FrmHangXe extends JPanel {
     private JPanel taoTheThongTinDongXe() {
         JPanel pnlThe = taoThe(new BorderLayout(0, 10));
         JLabel lblTieuDeDong = taoTieuDeMuc("Thông tin dòng xe");
-        JPanel pnlTruong = new JPanel(new GridLayout(2, 1, 0, 8));
+        JPanel pnlTruong = new JPanel(new GridLayout(3, 1, 0, 8));
         pnlTruong.setOpaque(false);
         JPanel pnlHang = new JPanel(new BorderLayout(8, 0));
         pnlHang.setOpaque(false);
         pnlHang.add(new JLabel("Hãng xe đang chọn"), BorderLayout.WEST);
         pnlHang.add(txtHangXeCuaDong, BorderLayout.CENTER);
+        JPanel pnlMa = new JPanel(new BorderLayout(8, 0));
+        pnlMa.setOpaque(false);
+        pnlMa.add(new JLabel("Mã dòng xe"), BorderLayout.WEST);
+        pnlMa.add(txtMaDongXe, BorderLayout.CENTER);
         JPanel pnlDong = new JPanel(new BorderLayout(8, 0));
         pnlDong.setOpaque(false);
         pnlDong.add(new JLabel("Tên dòng xe"), BorderLayout.WEST);
         pnlDong.add(txtTenDongXe, BorderLayout.CENTER);
         pnlTruong.add(pnlHang);
+        pnlTruong.add(pnlMa);
         pnlTruong.add(pnlDong);
 
         JPanel pnlNut = taoHangNut();
@@ -219,14 +236,14 @@ public class FrmHangXe extends JPanel {
     public void hienThiDanhSachHangXe(List<HangXe> danhSachHangXe) {
         modelHangXe.setRowCount(0);
         for (HangXe hangXe : danhSachHangXe) {
-            modelHangXe.addRow(new Object[] {hangXe.getTenHangXe()});
+            modelHangXe.addRow(new Object[] {hangXe.getMaHangXe(), hangXe.getTenHangXe()});
         }
     }
 
     public void hienThiDanhSachDongXe(List<DongXe> danhSachDongXe) {
         modelDongXe.setRowCount(0);
         for (DongXe dongXe : danhSachDongXe) {
-            modelDongXe.addRow(new Object[] {dongXe.getTenDongXe()});
+            modelDongXe.addRow(new Object[] {dongXe.getMaDongXe(), dongXe.getTenDongXe()});
         }
     }
 
@@ -302,10 +319,14 @@ public class FrmHangXe extends JPanel {
         return btnLamMoiDongXe;
     }
 
-    public void chonHangXe(String tenHangXe) {
+    public void chonHangXe(HangXe hangXe) {
+        String tenHangXe = hangXe == null ? null : hangXe.getTenHangXe();
         tenHangXeDangChon = tenHangXe;
         tenDongXeDangChon = null;
         modelDongXe.setRowCount(0);
+        if (hangXe != null) {
+            txtMaHangXe.setText(hangXe.getMaHangXe());
+        }
         txtTenHangXe.setText(tenHangXe == null ? "" : tenHangXe);
         txtHangXeCuaDong.setText(tenHangXe == null ? "" : tenHangXe);
         txtTenDongXe.setText("");
@@ -314,8 +335,11 @@ public class FrmHangXe extends JPanel {
         capNhatTrangThaiNutDongXe(tenHangXe != null, false);
     }
 
-    public void chonDongXe(String tenDongXe) {
+    public void chonDongXe(String tenDongXe, String maDongXe) {
         tenDongXeDangChon = tenDongXe;
+        if (maDongXe != null) {
+            txtMaDongXe.setText(maDongXe);
+        }
         txtTenDongXe.setText(tenDongXe == null ? "" : tenDongXe);
         capNhatTrangThaiNutDongXe(tenHangXeDangChon != null, tenDongXe != null);
     }
@@ -328,7 +352,15 @@ public class FrmHangXe extends JPanel {
 
     public void lamMoiFormDongXe() {
         tblDongXe.clearSelection();
-        chonDongXe(null);
+        chonDongXe(null, null);
+    }
+
+    public void setMaHangXeTiepTheo(String maHangXe) {
+        txtMaHangXe.setText(maHangXe);
+    }
+
+    public void setMaDongXeTiepTheo(String maDongXe) {
+        txtMaDongXe.setText(maDongXe);
     }
 
     public void capNhatTrangThaiNutDongXe(boolean coHangXe, boolean coDongXe) {

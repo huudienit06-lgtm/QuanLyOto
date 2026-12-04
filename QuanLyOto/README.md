@@ -21,6 +21,8 @@ Với database đang dùng cột `NhanVien.chucVu` dạng văn bản, chạy `da
 
 Với database đang dùng chưa có cột `PhieuTiepNhan.tienDo`, chạy `database/Migration_TienDoPhieuTiepNhan.sql` một lần. Migration giữ nguyên dữ liệu và xác định tiến độ ban đầu từ các phiếu kiểm tra, sửa chữa, hóa đơn và trạng thái thanh toán hiện có.
 
+Với database đang sử dụng, chạy `database/Migration_MaHangXe_DongXe.sql` một lần để bổ sung mã hãng xe (`HX###`) và mã dòng xe (`DX###`) cho dữ liệu hiện có.
+
 Sau đó chạy `database/Migration_TrangThaiPhieuKiemTra.sql` để thêm trạng thái cho phiếu kiểm tra và chuẩn hóa trạng thái phiếu sửa chữa về `Chờ sửa chữa` / `Đã sửa chữa`.
 
 Các bảng chính sách bảo hành và phiếu yêu cầu bảo hành chỉ được tạo trong script khởi tạo database mới; nếu đang dùng database cũ, hãy tạo lại database và nạp lại dữ liệu mẫu để sử dụng đầy đủ các chức năng này.

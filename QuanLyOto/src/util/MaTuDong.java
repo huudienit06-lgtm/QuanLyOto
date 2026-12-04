@@ -28,6 +28,8 @@ public final class MaTuDong {
     public static final String TIEN_TO_PHIEU_BAO_HANH = "PBH";
     public static final String TIEN_TO_PHIEU_BAN_GIAO = "PBG";
     public static final String TIEN_TO_PHIEU_DOI_TRA = "PDT";
+    public static final String TIEN_TO_HANG_XE = "HX";
+    public static final String TIEN_TO_DONG_XE = "DX";
 
     private MaTuDong() {
     }

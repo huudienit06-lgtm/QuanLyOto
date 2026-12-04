@@ -2,7 +2,6 @@ package controller;
 
 import dao.KhachHangDAO;
 import dao.LichLamViecDAO;
-import dao.NhanVienDAO;
 import dao.PhieuKiemTraDAO;
 import dao.PhieuTiepNhanDAO;
 import dao.XeDAO;
@@ -26,7 +25,6 @@ public final class PhieuKiemTraController {
     private final PhieuKiemTraDAO phieuKiemTraDAO = new PhieuKiemTraDAO();
     private final PhieuTiepNhanDAO phieuTiepNhanDAO = new PhieuTiepNhanDAO();
     private final LichLamViecDAO lichLamViecDAO = new LichLamViecDAO();
-    private final NhanVienDAO nhanVienDAO = new NhanVienDAO();
     private final XeDAO xeDAO = new XeDAO();
     private final KhachHangDAO khachHangDAO = new KhachHangDAO();
     private List<PhieuKiemTra> danhSachPhieuKiemTra = new ArrayList<>();
@@ -88,17 +86,9 @@ public final class PhieuKiemTraController {
     private void napDanhSachNhanVienTrongCa() {
         try {
             List<LichLamViecDAO.NhanVienTrongCa> danhSach = lichLamViecDAO.layNhanVienTrongCa(LocalDateTime.now());
-            if (danhSach.isEmpty()) {
-                danhSach = nhanVienDAO.findAll().stream()
-                        .filter(nhanVien -> "Đang làm việc".equals(nhanVien.getTrangThai()))
-                        .map(nhanVien -> new LichLamViecDAO.NhanVienTrongCa(
-                                nhanVien.getMaNV(), nhanVien.getHoTen()))
-                        .toList();
-            }
-            if (!danhSach.isEmpty()) {
-                view.hienThiDanhSachNhanVienTrongCa(danhSach);
-            }
+            view.hienThiDanhSachNhanVienTrongCa(danhSach);
         } catch (SQLException exception) {
+            view.hienThiDanhSachNhanVienTrongCa(List.of());
             view.hienThiLoi("Không thể tải danh sách nhân viên đang trong ca: "
                     + exception.getMessage());
         }

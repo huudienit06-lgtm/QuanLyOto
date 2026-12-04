@@ -29,11 +29,11 @@ public final class DanhMucXeController {
         view.getBtnThemHangXe().addActionListener(event -> themHangXe());
         view.getBtnCapNhatHangXe().addActionListener(event -> capNhatHangXe());
         view.getBtnXoaHangXe().addActionListener(event -> xoaHangXe());
-        view.getBtnLamMoiHangXe().addActionListener(event -> view.lamMoiFormHangXe());
+        view.getBtnLamMoiHangXe().addActionListener(event -> lamMoiHangXe());
         view.getBtnThemDongXe().addActionListener(event -> themDongXe());
         view.getBtnCapNhatDongXe().addActionListener(event -> capNhatDongXe());
         view.getBtnXoaDongXe().addActionListener(event -> xoaDongXe());
-        view.getBtnLamMoiDongXe().addActionListener(event -> view.lamMoiFormDongXe());
+        view.getBtnLamMoiDongXe().addActionListener(event -> lamMoiDongXe());
         view.getTxtTimKiemHangXe().getDocument().addDocumentListener(taoBoLangNgheTimKiem());
         view.getTblHangXe().getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) {
@@ -51,6 +51,7 @@ public final class DanhMucXeController {
     private void taiDanhSach(String tenHangXeCanChon) {
         try {
             danhSachHangXe = danhMucXeDAO.findAllHangXe();
+            view.setMaHangXeTiepTheo(danhMucXeDAO.layMaHangXeTiepTheo());
             locDanhSachHangXe();
             if (tenHangXeCanChon == null && !danhSachHangXe.isEmpty()) {
                 tenHangXeCanChon = danhSachHangXe.get(0).getTenHangXe();
@@ -78,19 +79,29 @@ public final class DanhMucXeController {
         if (dongDuocChon < 0) {
             return;
         }
-        String tenHangXe = String.valueOf(view.getTblHangXe().getValueAt(dongDuocChon, 0));
+        String tenHangXe = String.valueOf(view.getTblHangXe().getValueAt(dongDuocChon, 1));
         hienThiHangXeDuocChon(tenHangXe);
     }
 
     private void hienThiHangXeDuocChon(String tenHangXe) {
-        view.chonHangXe(tenHangXe);
+        HangXe hangXeDuocChon = danhSachHangXe.stream()
+                .filter(hangXe -> hangXe.getTenHangXe().equals(tenHangXe))
+                .findFirst()
+                .orElse(null);
+        view.chonHangXe(hangXeDuocChon);
         view.hienThiDanhSachDongXe(List.of());
         if (tenHangXe == null) {
+            try {
+                view.setMaDongXeTiepTheo(danhMucXeDAO.layMaDongXeTiepTheo());
+            } catch (SQLException exception) {
+                view.hienThiLoi("Không thể phát sinh mã dòng xe: " + exception.getMessage());
+            }
             view.getTblDongXe().clearSelection();
             return;
         }
         try {
             view.hienThiDanhSachDongXe(danhMucXeDAO.findDongXeByHang(tenHangXe));
+            view.setMaDongXeTiepTheo(danhMucXeDAO.layMaDongXeTiepTheo());
             view.getTblDongXe().clearSelection();
         } catch (SQLException exception) {
             view.hienThiLoi("Không thể tải các dòng xe thuộc hãng " + tenHangXe + ": "
@@ -103,12 +114,18 @@ public final class DanhMucXeController {
         if (dongDuocChon < 0) {
             return;
         }
-        view.chonDongXe(String.valueOf(view.getTblDongXe().getValueAt(dongDuocChon, 0)));
+        view.chonDongXe(
+                String.valueOf(view.getTblDongXe().getValueAt(dongDuocChon, 1)),
+                String.valueOf(view.getTblDongXe().getValueAt(dongDuocChon, 0)));
     }
 
     private void themHangXe() {
         try {
             HangXe hangXe = new HangXe(view.layTenHangXeNhap());
+            if (danhMucXeDAO.coHangXe(hangXe.getTenHangXe())) {
+                view.hienThiLoi("Hãng xe \"" + hangXe.getTenHangXe() + "\" đã tồn tại.");
+                return;
+            }
             danhMucXeDAO.themHangXe(hangXe);
             view.thongBaoDanhMucThayDoi();
             view.getTxtTimKiemHangXe().setText("");
@@ -178,6 +195,11 @@ public final class DanhMucXeController {
         }
         try {
             DongXe dongXe = new DongXe(tenHangXe, view.layTenDongXeNhap());
+            if (danhMucXeDAO.coDongXe(tenHangXe, dongXe.getTenDongXe())) {
+                view.hienThiLoi("Dòng xe \"" + dongXe.getTenDongXe()
+                        + "\" đã tồn tại trong hãng " + tenHangXe + ".");
+                return;
+            }
             danhMucXeDAO.themDongXe(dongXe);
             view.thongBaoDanhMucThayDoi();
             hienThiHangXeDuocChon(tenHangXe);
@@ -236,6 +258,25 @@ public final class DanhMucXeController {
             }
         } catch (SQLException exception) {
             view.hienThiLoi("Không thể xóa dòng xe: " + exception.getMessage());
+        }
+    }
+
+    private void lamMoiHangXe() {
+        view.lamMoiFormHangXe();
+        try {
+            view.setMaHangXeTiepTheo(danhMucXeDAO.layMaHangXeTiepTheo());
+            view.setMaDongXeTiepTheo(danhMucXeDAO.layMaDongXeTiepTheo());
+        } catch (SQLException exception) {
+            view.hienThiLoi("Không thể phát sinh mã danh mục xe: " + exception.getMessage());
+        }
+    }
+
+    private void lamMoiDongXe() {
+        view.lamMoiFormDongXe();
+        try {
+            view.setMaDongXeTiepTheo(danhMucXeDAO.layMaDongXeTiepTheo());
+        } catch (SQLException exception) {
+            view.hienThiLoi("Không thể phát sinh mã dòng xe: " + exception.getMessage());
         }
     }
 

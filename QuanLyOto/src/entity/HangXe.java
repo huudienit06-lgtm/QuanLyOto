@@ -1,6 +1,7 @@
 package entity;
 
 public class HangXe {
+    private String maHangXe;
     private String tenHangXe;
 
     public HangXe() {
@@ -8,6 +9,19 @@ public class HangXe {
 
     public HangXe(String tenHangXe) {
         this.tenHangXe = tenHangXe;
+    }
+
+    public HangXe(String maHangXe, String tenHangXe) {
+        this.maHangXe = maHangXe;
+        this.tenHangXe = tenHangXe;
+    }
+
+    public String getMaHangXe() {
+        return maHangXe;
+    }
+
+    public void setMaHangXe(String maHangXe) {
+        this.maHangXe = maHangXe;
     }
 
     public String getTenHangXe() {

@@ -567,8 +567,7 @@ public class FrmPhieuKiemTra extends JPanel {
                 return;
             }
         }
-        cboNhanVienKiemTra.addItem(new LichLamViecDAO.NhanVienTrongCa(maNV, ""));
-        cboNhanVienKiemTra.setSelectedIndex(cboNhanVienKiemTra.getItemCount() - 1);
+        cboNhanVienKiemTra.setSelectedIndex(-1);
     }
 
     public void lamMoiForm(String maMoi) {
