@@ -10,6 +10,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class KhachHangDAO {
+    static {
+        try {
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        } catch (ClassNotFoundException exception) {
+            throw new ExceptionInInitializerError(
+                    "Không tìm thấy SQL Server JDBC Driver: " + exception.getMessage());
+        }
+    }
+
     public List<KhachHang> findAll() throws SQLException {
         String sql = "SELECT maKH, hoTen, soDT, email, diaChi, congNo FROM KhachHang ORDER BY maKH";
         List<KhachHang> danhSach = new ArrayList<>();

@@ -56,7 +56,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 
 public class FrmXe extends JPanel {
-    private static final Set<String> MA_KHACH_HANG_DA_BIET = new HashSet<>();
+    private final Set<String> maKhachHangDaBiet = new HashSet<>();
+    private final XeController controller;
 
     private final JTextField txtMaXe = createTextField(16);
     private final JTextField txtBienSo = createTextField(16);
@@ -64,9 +65,6 @@ public class FrmXe extends JPanel {
     private final JComboBox<String> cboDongXe = createComboBox();
     private final Map<String, Set<String>> danhMucXe = new LinkedHashMap<>();
     private boolean dangNapDanhMucXe;
-    private final JTextField txtNamSanXuat = createTextField(16);
-    private final JTextField txtSoKhung = createTextField(16);
-    private final JTextField txtSoMay = createTextField(16);
     private final JTextField txtKhachHang = createTextField(16);
     private final DefaultListModel<KhachHang> modelGoiYKhachHang = new DefaultListModel<>();
     private final JList<KhachHang> lstGoiYKhachHang = new JList<>(modelGoiYKhachHang);
@@ -80,7 +78,7 @@ public class FrmXe extends JPanel {
     private final JTextField txtLocDongXe = createTextField(12);
     private final JLabel lblThongBao = new JLabel("Sẵn sàng");
     private final DefaultTableModel modelXe = new DefaultTableModel(
-            new Object[] { "Mã xe", "Biển số", "Hãng xe", "Dòng xe", "Năm SX", "Số khung", "Số máy", "Mã KH" }, 0) {
+            new Object[] { "Mã xe", "Biển số", "Hãng xe", "Dòng xe", "Mã KH" }, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -111,7 +109,8 @@ public class FrmXe extends JPanel {
 
         napDanhMucXe();
         configureComponents();
-        new XeController(this).khoiTao();
+        controller = new XeController(this);
+        controller.khoiTao();
     }
 
     private JPanel createHeading() {
@@ -160,10 +159,7 @@ public class FrmXe extends JPanel {
         addField(pnlFields, "Biển số *", txtBienSo, 2, 0);
         addField(pnlFields, "Hãng xe *", cboHangXe, 0, 1);
         addField(pnlFields, "Dòng xe *", cboDongXe, 2, 1);
-        addField(pnlFields, "Năm sản xuất *", txtNamSanXuat, 0, 2);
-        addField(pnlFields, "Khách hàng *", txtKhachHang, 2, 2);
-        addField(pnlFields, "Số khung", txtSoKhung, 0, 3);
-        addField(pnlFields, "Số máy", txtSoMay, 2, 3);
+        addField(pnlFields, "Khách hàng *", txtKhachHang, 0, 2);
 
         JPanel pnlButtons = new JPanel(new GridBagLayout());
         pnlButtons.setOpaque(false);
@@ -226,7 +222,7 @@ public class FrmXe extends JPanel {
         tblXe.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblXe.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         tblXe.setFillsViewportHeight(true);
-        int[] doRongCot = { 85, 105, 125, 120, 75, 150, 150, 85 };
+        int[] doRongCot = { 100, 140, 180, 180, 120 };
         for (int cot = 0; cot < doRongCot.length; cot++) {
             tblXe.getColumnModel().getColumn(cot).setPreferredWidth(doRongCot[cot]);
         }
@@ -480,11 +476,11 @@ public class FrmXe extends JPanel {
         List<KhachHang> khachHangMoiThem = new ArrayList<>();
         List<KhachHang> khachHangDaCo = new ArrayList<>();
         for (KhachHang khachHang : danhSachMoi) {
-            if (MA_KHACH_HANG_DA_BIET.contains(khachHang.getMaKH())) {
+            if (maKhachHangDaBiet.contains(khachHang.getMaKH())) {
                 khachHangDaCo.add(khachHang);
             } else {
                 khachHangMoiThem.add(khachHang);
-                MA_KHACH_HANG_DA_BIET.add(khachHang.getMaKH());
+                maKhachHangDaBiet.add(khachHang.getMaKH());
             }
         }
         danhSachKhachHang.clear();
@@ -497,8 +493,7 @@ public class FrmXe extends JPanel {
         modelXe.setRowCount(0);
         for (Xe xe : danhSachXe) {
             modelXe.addRow(new Object[] {
-                    xe.getMaXe(), xe.getBienSo(), xe.getHangXe(), xe.getDongXe(),
-                    xe.getNamSanXuat(), xe.getSoKhung(), xe.getSoMay(), xe.getMaKH()
+                    xe.getMaXe(), xe.getBienSo(), xe.getHangXe(), xe.getDongXe(), xe.getMaKH()
             });
         }
     }
@@ -569,38 +564,22 @@ public class FrmXe extends JPanel {
         }
         String hangXe = cellText(cboHangXe.getSelectedItem()).trim();
         String dongXe = cellText(cboDongXe.getSelectedItem()).trim();
-        String namSanXuatText = txtNamSanXuat.getText().trim();
-        String soKhung = txtSoKhung.getText().trim();
-        String soMay = txtSoMay.getText().trim();
-        if (hangXe.isEmpty() || dongXe.isEmpty() || namSanXuatText.isEmpty()) {
-            throw new IllegalArgumentException(
-                "Hãng xe, dòng xe và năm sản xuất không được để trống.");
+        if (hangXe.isEmpty() || dongXe.isEmpty()) {
+            throw new IllegalArgumentException("Hãng xe và dòng xe không được để trống.");
         }
         if (!FormValidator.isWithinMaxLength(hangXe, 50)
                 || !FormValidator.isWithinMaxLength(dongXe, 50)) {
             throw new IllegalArgumentException("Hãng xe và dòng xe không được vượt quá 50 ký tự.");
         }
-        if (!FormValidator.isWithinMaxLength(txtSoKhung.getText().trim(), 50)
-                || !FormValidator.isWithinMaxLength(txtSoMay.getText().trim(), 50)) {
-            throw new IllegalArgumentException("Số khung và số máy không được vượt quá 50 ký tự.");
-        }
         if (khachHangDuocChon == null) {
             throw new IllegalArgumentException("Hãy tìm và chọn khách hàng từ danh sách gợi ý.");
         }
 
-        if (!FormValidator.isValidOptionalProductionYear(namSanXuatText)) {
-            throw new IllegalArgumentException(
-                    "Năm sản xuất phải là số từ 1886 đến " + java.time.Year.now().getValue() + ".");
-        }
-        Integer namSanXuat = Integer.valueOf(namSanXuatText);
         return new Xe(
                 maXe,
                 bienSo,
                 hangXe,
                 dongXe,
-                namSanXuat,
-                soKhung,
-                soMay,
                 khachHangDuocChon.getMaKH());
     }
 
@@ -736,11 +715,7 @@ public class FrmXe extends JPanel {
             cboHangXe.setSelectedIndex(0);
             capNhatDongXe();
         }
-        txtNamSanXuat.setText(cellText(modelXe.getValueAt(modelRow, 4)));
-        txtSoKhung.setText(cellText(modelXe.getValueAt(modelRow, 5)));
-        txtSoMay.setText(cellText(modelXe.getValueAt(modelRow, 6)));
-
-        String maKhachHang = cellText(modelXe.getValueAt(modelRow, 7));
+        String maKhachHang = cellText(modelXe.getValueAt(modelRow, 4));
         khachHangDuocChon = null;
         dangCapNhatOKhachHang = true;
         txtKhachHang.setEditable(true);
@@ -762,9 +737,6 @@ public class FrmXe extends JPanel {
         txtBienSo.setText("");
         cboHangXe.setSelectedIndex(0);
         capNhatDongXe();
-        txtNamSanXuat.setText("");
-        txtSoKhung.setText("");
-        txtSoMay.setText("");
         khachHangDuocChon = null;
         dangCapNhatOKhachHang = true;
         txtKhachHang.setEditable(true);

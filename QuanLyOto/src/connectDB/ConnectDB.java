@@ -9,6 +9,16 @@ public class ConnectDB {
 
     private static Connection con = null;
     private static final ConnectDB instance = new ConnectDB();
+    private static final String JDBC_DRIVER = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
+
+    static {
+        try {
+            Class.forName(JDBC_DRIVER);
+        } catch (ClassNotFoundException exception) {
+            throw new ExceptionInInitializerError(
+                    "Không tìm thấy SQL Server JDBC Driver: " + exception.getMessage());
+        }
+    }
 
     private ConnectDB() {
     }

@@ -18,7 +18,7 @@ public class PhieuTiepNhanDAO {
         String sql = """
                 SELECT ptn.maPhieuTiepNhan, ptn.ngayLap, ptn.trangThai, ptn.tienDo, ptn.ghiChu,
                        xe.maXe AS xe_maXe, xe.bienSo, xe.hangXe, xe.dongXe,
-                       xe.namSanXuat, xe.soKhung, xe.soMay, xe.maKH AS xe_maKH,
+                       xe.maKH AS xe_maKH,
                        kh.maKH AS kh_maKH, kh.hoTen AS kh_hoTen, kh.soDT AS kh_soDT,
                        kh.email AS kh_email, kh.diaChi AS kh_diaChi, kh.congNo AS kh_congNo,
                        nv.maNV AS nv_maNV, nv.hoTen AS nv_hoTen,
@@ -111,9 +111,6 @@ public class PhieuTiepNhanDAO {
                         resultSet.getString("bienSo"),
                         resultSet.getString("hangXe"),
                         resultSet.getString("dongXe"),
-                        resultSet.getObject("namSanXuat") == null ? null : resultSet.getInt("namSanXuat"),
-                        resultSet.getString("soKhung"),
-                        resultSet.getString("soMay"),
                         resultSet.getString("xe_maKH")),
                 new KhachHang(
                         resultSet.getString("kh_maKH"),

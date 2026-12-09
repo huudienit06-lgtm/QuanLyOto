@@ -86,19 +86,19 @@ BEGIN TRY
     ('DX010', N'Toyota', N'Corolla Cross'),
     ('DX011', N'Honda', N'CR-V');
 
-    INSERT INTO dbo.Xe (maXe, bienSo, hangXe, dongXe, namSanXuat, soKhung, soMay, maKH) VALUES
-    ('X001', '51A-10001', N'Toyota', N'Vios', 2021, 'DMVIN001', 'DMMOT001', 'KH001'),
-    ('X002', '51B-10002', N'Honda', N'City', 2020, 'DMVIN002', 'DMMOT002', 'KH002'),
-    ('X003', '43A-10003', N'Hyundai', N'Accent', 2022, 'DMVIN003', 'DMMOT003', 'KH003'),
-    ('X004', '65A-10004', N'Mazda', N'CX-5', 2019, 'DMVIN004', 'DMMOT004', 'KH004'),
-    ('X005', '30F-10005', N'Ford', N'Ranger', 2023, 'DMVIN005', 'DMMOT005', 'KH005'),
-    ('X006', '60A-10006', N'Kia', N'Seltos', 2021, 'DMVIN006', 'DMMOT006', 'KH006'),
-    ('X007', '61A-10007', N'Mitsubishi', N'Xforce', 2024, 'DMVIN007', 'DMMOT007', 'KH007'),
-    ('X008', '51H-10008', N'Mercedes-Benz', N'C200', 2020, 'DMVIN008', 'DMMOT008', 'KH008'),
-    ('X009', '29A-10009', N'VinFast', N'VF 8', 2023, 'DMVIN009', 'DMMOT009', 'KH009'),
-    ('X010', '43A-10010', N'Toyota', N'Corolla Cross', 2022, 'DMVIN010', 'DMMOT010', 'KH010'),
-    ('X011', '51A-10011', N'Toyota', N'Vios', 2018, 'DMVIN011', 'DMMOT011', 'KH001'),
-    ('X012', '51B-10012', N'Honda', N'CR-V', 2024, 'DMVIN012', 'DMMOT012', 'KH006');
+    INSERT INTO dbo.Xe (maXe, bienSo, hangXe, dongXe, maKH) VALUES
+    ('X001', '51A-10001', N'Toyota', N'Vios', 'KH001'),
+    ('X002', '51B-10002', N'Honda', N'City', 'KH002'),
+    ('X003', '43A-10003', N'Hyundai', N'Accent', 'KH003'),
+    ('X004', '65A-10004', N'Mazda', N'CX-5', 'KH004'),
+    ('X005', '30F-10005', N'Ford', N'Ranger', 'KH005'),
+    ('X006', '60A-10006', N'Kia', N'Seltos', 'KH006'),
+    ('X007', '61A-10007', N'Mitsubishi', N'Xforce', 'KH007'),
+    ('X008', '51H-10008', N'Mercedes-Benz', N'C200', 'KH008'),
+    ('X009', '29A-10009', N'VinFast', N'VF 8', 'KH009'),
+    ('X010', '43A-10010', N'Toyota', N'Corolla Cross', 'KH010'),
+    ('X011', '51A-10011', N'Toyota', N'Vios', 'KH001'),
+    ('X012', '51B-10012', N'Honda', N'CR-V', 'KH006');
 
     INSERT INTO dbo.CaLamViec (maCa, gioBatDau, gioKetThuc) VALUES
     ('CA001', '07:00', '11:00'),

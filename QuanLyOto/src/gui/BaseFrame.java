@@ -148,8 +148,14 @@ public class BaseFrame extends JFrame {
             return;
         }
         if ("Xe".equals(featureName) || "Cập nhật xe".equals(featureName)) {
-            setContent(new FrmXe());
-            lblStatus.setText("Quản lý xe");
+            try {
+                setContent(new FrmXe());
+                lblStatus.setText("Quản lý xe");
+            } catch (Exception exception) {
+                lblStatus.setText("Không thể mở quản lý xe");
+                showError("Không thể mở màn hình quản lý xe: " + exception.getMessage());
+                System.err.println("Lỗi mở FrmXe: " + exception);
+            }
             return;
         }
         if ("Phụ tùng".equals(featureName) || "Cập nhật phụ tùng".equals(featureName)) {
